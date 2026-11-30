@@ -1,0 +1,32 @@
+services:
+  fossbot-robot:
+    image: ros2_fossbot_edu
+    container_name: ros2_fossbot_edu
+    build:
+      context: ../FOSSBotEduSim
+      dockerfile: Dockerfile
+      args:
+        USER_UID: ${USER_UID:-1000}
+        USER_GID: ${USER_GID:-1000}
+    stdin_open: true
+    tty: true
+    network_mode: host
+    pid: host
+    ipc: host
+    shm_size: '1gb'
+    ulimits:
+      memlock: -1
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - video
+      - "${RENDER_GID:-video}"
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - XAUTHORITY=/tmp/.docker.xauth
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /tmp/.docker.xauth:/tmp/.docker.xauth:rw
+      - ../FOSSBotEduSim/ws_fossbot:/fossbot_ros2/ws_fossbot
+    command: bash
