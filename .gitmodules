@@ -1,0 +1,3 @@
+[submodule "FOSSBotEduSim"]
+	path = FOSSBotEduSim
+	url = git@github.com:LRMPUT/FOSSBotEduSim.git
