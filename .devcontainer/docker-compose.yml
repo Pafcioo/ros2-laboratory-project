@@ -4,7 +4,7 @@ services:
     container_name: ros2_fossbot_edu
     build:
       context: ../FOSSBotEduSim
-      dockerfile: Dockerfile
+      dockerfile: ../.devcontainer/Dockerfile.drivers
       args:
         USER_UID: ${USER_UID:-1000}
         USER_GID: ${USER_GID:-1000}
@@ -18,6 +18,7 @@ services:
       memlock: -1
     devices:
       - /dev/dri:/dev/dri
+      - /dev/video0:/dev/video0
     group_add:
       - video
       - "${RENDER_GID:-109}"
