@@ -1,6 +1,4 @@
 #!/bin/bash
-set -e
-
 xhost +SI:localuser:$(id -un)
 
 XAUTH=/tmp/.docker.xauth
@@ -18,6 +16,3 @@ fi
 export USER_UID=$(id -u)
 export USER_GID=$(id -g)
 export RENDER_GID=$(getent group render | cut -d: -f3)
-
-# Uruchomienie serwisu w trybie interaktywnym (--rm usuwa kontener po wyjściu)
-docker compose -f .devcontainer/docker-compose.yml up -d
