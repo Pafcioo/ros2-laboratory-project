@@ -28,7 +28,7 @@ services:
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - /tmp/.docker.xauth:/tmp/.docker.xauth:rw
-      - ../FOSSBotEduSim/ws_fossbot:/fossbot_ros2/ws_fossbot
+      - ../FOSSBotEduSim/ws_fossbot/src:/fossbot_ros2/ws_fossbot/src
     command: bash
   control-interface:
     image: ros2_fossbot_control_interface
@@ -59,5 +59,5 @@ services:
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - /tmp/.docker.xauth:/tmp/.docker.xauth:rw
-      - ../fossbot_control_interface/ws:/fossbot_control_interface_ros2/ws
+      - ../fossbot_control_interface/ws/src:/fossbot_control_interface_ros2/ws/src
     command: bash
