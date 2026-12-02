@@ -33,3 +33,5 @@ To **stop** all containers, paste this command to CLI:
 ```
 docker compose -f .devcontainer/docker-compose.yml -f .devcontainer/docker-compose.nvidia.yml down
 ```
+
+ros2 launch fossbot_educational_description single.launch.py world:=sample_rooms.sdf
