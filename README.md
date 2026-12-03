@@ -11,7 +11,7 @@ git clone https://github.com/Pafcioo/ros2-laboratory-project.git
 
 ### Prepare X11 access and allow for GUI-enabled Docker containers
 ```bash
-./configure_interface.sh
+. ./configure_interface.sh
 ```
 
 ### Docker setup

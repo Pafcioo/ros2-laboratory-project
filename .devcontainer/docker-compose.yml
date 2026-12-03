@@ -18,7 +18,7 @@ services:
       memlock: -1
     devices:
       - /dev/dri:/dev/dri
-      - /dev/video0:/dev/video0
+      - "${CAMERA_DEVICE}"
     group_add:
       - video
       - "${RENDER_GID:-109}"
