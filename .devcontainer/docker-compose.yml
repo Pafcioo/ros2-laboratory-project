@@ -30,7 +30,10 @@ services:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - /tmp/.docker.xauth:/tmp/.docker.xauth:rw
       - ../FOSSBotEduSim/ws_fossbot/src:/fossbot_ros2/ws_fossbot/src
-    command: bash
+    command: >
+      bash -c "source /opt/ros/jazzy/setup.bash &&
+              source install/setup.bash &&
+              ros2 launch fossbot_educational_description single.launch.py world:=sample_rooms.sdf"
   control-interface:
     image: ros2_fossbot_control_interface
     container_name: ros2_fossbot_control_interface
