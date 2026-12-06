@@ -12,6 +12,13 @@ if [ ! -f "$XAUTH" ]; then
     chmod a+r "$XAUTH"
 fi
 
+if [ -e /dev/video0 ]; then
+    export CAMERA_DEVICE="/dev/video0:/dev/video0"
+else
+    # Fallback na /dev/null, żeby składnia docker-compose się nie wysypała, gdy nie ma kamerki
+    export CAMERA_DEVICE="/dev/null:/dev/null"
+fi
+
 # Eksport zmiennych dla docker-compose.yml
 export USER_UID=$(id -u)
 export USER_GID=$(id -g)
