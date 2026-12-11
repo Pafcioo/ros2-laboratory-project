@@ -45,5 +45,5 @@ docker exec -it ros2_fossbot_control_interface bash
 ```
 and then paste this command:
 ```
-ros2 run launch launch_control_interface launch.py
+ros2 launch launch_control_interface launch.py
 ```
