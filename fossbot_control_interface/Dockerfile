@@ -44,13 +44,20 @@ COPY --chown=$USER_UID:$USER_GID ws /fossbot_control_interface_ros2/ws
 RUN chown $USER_UID:$USER_GID /fossbot_control_interface_ros2
 
 # Install system dependencies of the workspace (needs root)
-RUN source /opt/ros/jazzy/setup.bash && \
+RUN apt-get update && \
+    source /opt/ros/jazzy/setup.bash && \
     rosdep update && \
-    rosdep install --from-paths /fossbot_control_interface_ros2/ws/src --ignore-src -r -y || true
+    rosdep install --from-paths /fossbot_control_interface_ros2/ws/src --ignore-src -r -y && \
+    pip install --no-cache-dir --break-system-packages "numpy<2" mediapipe && \
+    pip uninstall -y --break-system-packages opencv-python matplotlib && \
+    apt-get install -y --reinstall python3-matplotlib python3-opencv && \
+    rm -rf /var/lib/apt/lists/*
 
 # Everything below runs as the user
 USER $USERNAME
 WORKDIR /fossbot_control_interface_ros2/ws
+
+RUN wget -O ~/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
 
 RUN rosdep update
 
