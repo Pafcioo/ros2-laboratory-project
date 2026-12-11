@@ -12,12 +12,16 @@ class WindowControl(Node):
     def __init__(self):
         super().__init__('window')
         self.cmd_vel_publisher = self.create_publisher(Twist, '/cmd_vel', 10)
-        self.window_width = 512
-        self.window_height = 512
+        self.declare_parameter('window_width', 512)
+        self.declare_parameter("window_height", 512)
+        self.declare_parameter("line_thickness", 5)
+        self.window_width = self.get_parameter('window_width').get_parameter_value().integer_value
+        self.window_height = self.get_parameter('window_height').get_parameter_value().integer_value
+        self.line_thickness = self.get_parameter('line_thickness').get_parameter_value().integer_value
 
     def disp(self):
         img = np.zeros((self.window_height, self.window_width, 3), np.uint8)
-        cv.line(img, (0, round(self.window_height/2)), (self.window_width, round(self.window_height/2)), (255, 0, 0), 5)
+        cv.line(img, (0, round(self.window_height/2)), (self.window_width, round(self.window_height/2)), (255, 0, 0), self.line_thickness)
         cv.namedWindow(
             'image',
             cv.WINDOW_GUI_NORMAL | cv.WINDOW_AUTOSIZE
