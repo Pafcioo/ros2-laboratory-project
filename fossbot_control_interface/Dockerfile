@@ -19,11 +19,6 @@ RUN apt-get update && apt-get install -y \
     ros-jazzy-teleop-twist-keyboard \
     && rm -rf /var/lib/apt/lists/*
 
-# NVIDIA EGL ICD - fixes the black Gazebo window on Optimus setups
-RUN mkdir -p /usr/share/glvnd/egl_vendor.d && \
-    printf '%s' '{"file_format_version":"1.0.0","ICD":{"library_path":"libEGL_nvidia.so.0"}}' \
-    > /usr/share/glvnd/egl_vendor.d/10_nvidia.json
-
 # Non-root user matching the host user (UID/GID passed in by build_image.sh), so files
 # created in the mounted workspace are owned by the host user instead of root
 ARG USERNAME=fossbot
@@ -60,11 +55,6 @@ WORKDIR /fossbot_control_interface_ros2/ws
 RUN wget -O ~/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
 
 RUN rosdep update
-
-# pre-cache the Depot world from Gazebo Fuel (so depot.sdf loads offline); cached in ~/.gz
-RUN source /opt/ros/jazzy/setup.bash && \
-    gz fuel download -u https://fuel.gazebosim.org/1.0/OpenRobotics/models/Depot \
-    || echo "WARNING: Depot model not pre-cached (no internet at build time); it will download on first launch."
 
 # Build the workspace using colcon
 RUN source /opt/ros/jazzy/setup.bash && colcon build --symlink-install

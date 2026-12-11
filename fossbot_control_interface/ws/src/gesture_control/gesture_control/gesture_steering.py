@@ -26,12 +26,10 @@ def classify_gesture(landmarks):
     x grows to the right, y grows downward.
     """
 
-    # TODO (Step 5): replace this with the gesture rules.
     index = finger_extended(landmarks, INDEX_TIP, INDEX_PIP)
     middle = finger_extended(landmarks, MIDDLE_TIP, MIDDLE_PIP)
     ring = finger_extended(landmarks, RING_TIP, RING_PIP)
     pinky = finger_extended(landmarks, PINKY_TIP, PINKY_PIP)
-    fingers = [index, middle, ring, pinky]
     fingers_folded = not (index or middle or ring or pinky)
     fingers_extened = index and middle and ring and pinky
     if fingers_folded:
@@ -54,7 +52,6 @@ def classify_gesture(landmarks):
 def gesture_to_twist(gesture):
     """Turn a gesture label into a Twist velocity command."""
     twist = Twist()
-    # TODO (Step 6): set twist.linear.x / twist.angular.z for each gesture.
     if gesture == "forward":
         twist.linear.x = FORWARD_SPEED
     elif gesture == "back":
@@ -139,9 +136,6 @@ class GestureSteering(Node):
         for lm in landmarks:
             cv2.circle(frame, (int(lm.x * w), int(lm.y * h)), 4, (0, 0, 255), -1)
 
-
-
-
 def main(args=None):
     rclpy.init(args=args)
     node = GestureSteering()
@@ -153,7 +147,6 @@ def main(args=None):
         node.publisher.publish(Twist())     # stop the robot on exit
         node.destroy_node()
         rclpy.shutdown()
-
 
 if __name__ == "__main__":
     main()

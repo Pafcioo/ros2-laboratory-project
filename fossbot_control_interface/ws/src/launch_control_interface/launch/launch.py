@@ -1,6 +1,7 @@
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, EqualsSubstitution
+from launch.conditions import IfCondition
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
@@ -9,6 +10,7 @@ def generate_launch_description():
     window_width = LaunchConfiguration('window_width', default = '512')
     window_height = LaunchConfiguration('window_height', default = '512')
     line_thickness = LaunchConfiguration('line_thickness', default = '5')
+    steering_mode = LaunchConfiguration('steering_mode', default = 'manual')
 
     window_control = Node(
         # The package where the node is located
@@ -27,7 +29,8 @@ def generate_launch_description():
             'window_width' : ParameterValue(LaunchConfiguration('window_width'), value_type=int),
             'window_height' : ParameterValue(LaunchConfiguration('window_height'), value_type=int),
             'line_thickness' : ParameterValue(LaunchConfiguration('line_thickness'), value_type=int)
-        }]
+        }],
+        condition=IfCondition(EqualsSubstitution(steering_mode, 'manual'))
     )
     camera = Node(
         package = 'display_interface',
@@ -39,6 +42,13 @@ def generate_launch_description():
         executable = 'plot',
         name = 'plot_node'
     )
+    gesture = Node(
+        package = 'gesture_control',
+        executable = 'gesture_steering',
+        name = 'gesture_node',
+        condition=IfCondition(EqualsSubstitution(steering_mode, 'gesture'))
+    )
+
     return LaunchDescription([
         DeclareLaunchArgument(
             'window_width',
@@ -54,5 +64,6 @@ def generate_launch_description():
         ),
         window_control,
         camera,
-        plot
+        plot,
+        gesture
     ])
