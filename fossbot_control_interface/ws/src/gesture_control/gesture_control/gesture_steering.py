@@ -27,6 +27,27 @@ def classify_gesture(landmarks):
     """
 
     # TODO (Step 5): replace this with the gesture rules.
+    index = finger_extended(landmarks, INDEX_TIP, INDEX_PIP)
+    middle = finger_extended(landmarks, MIDDLE_TIP, MIDDLE_PIP)
+    ring = finger_extended(landmarks, RING_TIP, RING_PIP)
+    pinky = finger_extended(landmarks, PINKY_TIP, PINKY_PIP)
+    fingers = [index, middle, ring, pinky]
+    fingers_folded = not (index or middle or ring or pinky)
+    fingers_extened = index and middle and ring and pinky
+    if fingers_folded:
+        dx = landmarks[THUMB_TIP].x - landmarks[INDEX_MCP].x
+        if abs(dx) > 0.1:
+            return "left" if dx < 0 else "right"
+    if index and not(middle or ring or pinky):
+        dx = landmarks[INDEX_TIP].x - landmarks[INDEX_MCP].x
+        if abs(dx) > 0.1:
+            return "forward-left" if dx < 0 else "forward-right"
+        else:
+            return "forward"
+    if index and (middle or ring) and not pinky:
+        return "fast-forward"
+    if fingers_extened:
+        return "back"
     return "stop"
 
 
@@ -34,7 +55,26 @@ def gesture_to_twist(gesture):
     """Turn a gesture label into a Twist velocity command."""
     twist = Twist()
     # TODO (Step 6): set twist.linear.x / twist.angular.z for each gesture.
+    if gesture == "forward":
+        twist.linear.x = FORWARD_SPEED
+    elif gesture == "back":
+        twist.linear.x = -FORWARD_SPEED
+    elif gesture == "left":
+        twist.angular.z = TURN_SPEED
+    elif gesture == "right":
+        twist.angular.z = -TURN_SPEED
+    elif gesture == "forward-right":
+        twist.linear.x = FORWARD_SPEED
+        twist.angular.z = -TURN_SPEED
+    elif gesture == "forward-left":
+        twist.linear.x = FORWARD_SPEED
+        twist.angular.z = TURN_SPEED
+    elif gesture == "fast-forward":
+        twist.linear.x = FORWARD_SPEED * 3
     return twist
+
+def finger_extended(landmarks, tip, pip):
+    return landmarks[tip].y < landmarks[pip].y
 
 
 class GestureSteering(Node):
@@ -98,6 +138,8 @@ class GestureSteering(Node):
         h, w = frame.shape[:2]
         for lm in landmarks:
             cv2.circle(frame, (int(lm.x * w), int(lm.y * h)), 4, (0, 0, 255), -1)
+
+
 
 
 def main(args=None):
