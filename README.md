@@ -39,7 +39,11 @@ docker compose -f .devcontainer/docker-compose.yml -f .devcontainer/docker-compo
 ```
 ## Launching the control interface
 
-By default, the control interface will automatically open up, but if you want to start it manually, firstly you have to attach to a running container `ros2_fossbot_control_interface` and then paste this command:
+By default, the control interface will automatically open up, but if you want to start it manually, firstly you have to attach to a running container `ros2_fossbot_control_interface` by typing into CLI:
 ```
-ros2 run launch launch_control_interface launch.py
+docker exec -it ros2_fossbot_control_interface bash
+```
+and then paste this command:
+```
+ros2 launch launch_control_interface launch.py
 ```
