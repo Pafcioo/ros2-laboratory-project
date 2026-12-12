@@ -63,7 +63,6 @@ def generate_launch_description():
             default_value = '5'
         ),
         window_control,
-        camera,
         plot,
         gesture
     ])
