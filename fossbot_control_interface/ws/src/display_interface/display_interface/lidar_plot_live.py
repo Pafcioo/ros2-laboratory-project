@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FormatStrFormatter
 import rclpy
 from sensor_msgs.msg import LaserScan
+from nav_msgs.msg import Odometry
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
 
@@ -16,7 +17,7 @@ class LivePlotter(Node):
     def __init__(self):
         super().__init__('lidar_plotter')
         self.data_lock = threading.Lock()
-        self.pos_sub = self.create_subscription(
+        self.lidar_sub = self.create_subscription(
             LaserScan,
             '/scan',
             self._on_lidar_data,
@@ -28,14 +29,14 @@ class LivePlotter(Node):
         self.fig, self.ax_lidar = plt.subplots()
         # First we have to create plots without any data
         self.lidar_points = self.ax_lidar.scatter([], [])
+        self.position_point = self.ax_lidar.scatter([], [], marker='s')
+        self.position_point.set_offsets((0,0))
         # Customizing plots
         self.ax_lidar.set_title("Lidar data")
         self.ax_lidar.set_ylabel("y[m]")
         self.ax_lidar.set_xlabel("x[m]")
         self.ax_lidar.grid()
         self.ax_lidar.set_aspect('equal')
-        # self.ax_pos.ticklabel_format(axis="y", style="plain", useOffset=False)
-        # self.ax_pos.yaxis.set_major_formatter(FormatStrFormatter('%.2f'))
 
         self.animation = animation.FuncAnimation(self.fig, self.update, interval=100, blit=False, cache_frame_data=False)
 
@@ -56,16 +57,14 @@ class LivePlotter(Node):
                 for r, a in zip(self.ranges, self.angles)
                 if self.range_min < r < self.range_max
             ]
-
         if not points:
             return self.lidar_points
-
-        self.lidar_points.set_offsets(points)  # kształt (N, 2)
-
+        
+        self.lidar_points.set_offsets(points)
         limit = 1.1 * max(max(abs(x), abs(y)) for x, y in points)
         self.ax_lidar.set_xlim(-limit, limit)
         self.ax_lidar.set_ylim(-limit, limit)
-        return (self.lidar_points,)
+        return self.lidar_points
 
 
 def main(args=None):
