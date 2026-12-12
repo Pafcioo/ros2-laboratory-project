@@ -7,11 +7,11 @@ from launch_ros.parameter_descriptions import ParameterValue
 
 def generate_launch_description():
 
-    window_width = LaunchConfiguration('window_width', default = '512')
-    window_height = LaunchConfiguration('window_height', default = '512')
-    line_thickness = LaunchConfiguration('line_thickness', default = '5')
-    steering_mode = LaunchConfiguration('steering_mode', default = 'manual')
-    camera_source = LaunchConfiguration('camera_source', default = '/camera/image_raw')
+    window_width = LaunchConfiguration('window_width')
+    window_height = LaunchConfiguration('window_height')
+    line_thickness = LaunchConfiguration('line_thickness')
+    steering_mode = LaunchConfiguration('steering_mode')
+    camera_source = LaunchConfiguration('camera_source')
 
     window_control = Node(
         # The package where the node is located
@@ -61,7 +61,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument(
             'window_width',
-            default_value = '512'
+            default_value = '512',
         ),
         DeclareLaunchArgument(
             'window_height',
@@ -70,6 +70,17 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'line_thickness',
             default_value = '5'
+        ),
+        DeclareLaunchArgument(
+            'steering_mode',
+            default_value='manual',
+            choices=['manual', 'gesture'],
+            description='Steering method of the fossbot'
+        ),
+        DeclareLaunchArgument(
+            'camera_source',
+            default_value='/camera/image_raw',
+            description='Camera image source'
         ),
         window_control,
         odom,
