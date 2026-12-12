@@ -11,6 +11,7 @@ def generate_launch_description():
     window_height = LaunchConfiguration('window_height', default = '512')
     line_thickness = LaunchConfiguration('line_thickness', default = '5')
     steering_mode = LaunchConfiguration('steering_mode', default = 'manual')
+    camera_source = LaunchConfiguration('camera_source', default = '/camera/image_raw')
 
     window_control = Node(
         # The package where the node is located
@@ -26,16 +27,19 @@ def generate_launch_description():
         name='window_control_node',
 
         parameters = [{
-            'window_width' : ParameterValue(LaunchConfiguration('window_width'), value_type=int),
-            'window_height' : ParameterValue(LaunchConfiguration('window_height'), value_type=int),
-            'line_thickness' : ParameterValue(LaunchConfiguration('line_thickness'), value_type=int)
+            'window_width' : ParameterValue(window_width, value_type=int),
+            'window_height' : ParameterValue(window_height, value_type=int),
+            'line_thickness' : ParameterValue(line_thickness, value_type=int)
         }],
         condition=IfCondition(EqualsSubstitution(steering_mode, 'manual'))
     )
     camera = Node(
         package = 'display_interface',
         executable = 'camera',
-        name = 'camera_node'
+        name = 'camera_node',
+        parameters = [{
+            'camera_source' : camera_source
+        }]
     )
     odom = Node(
         package = 'display_interface',
@@ -70,5 +74,6 @@ def generate_launch_description():
         window_control,
         odom,
         lidar,
-        gesture
+        gesture,
+        camera
     ])
