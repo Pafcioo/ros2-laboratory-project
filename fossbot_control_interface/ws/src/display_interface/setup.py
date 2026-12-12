@@ -25,7 +25,8 @@ setup(
     entry_points={
         'console_scripts': [
             'camera = display_interface.disp_camera_image:main',
-            'plot = display_interface.odometry_plot_live:main',
+            'odom = display_interface.odometry_plot_live:main',
+            'lidar = display_interface.lidar_plot_live:main',
         ],
     },
 )

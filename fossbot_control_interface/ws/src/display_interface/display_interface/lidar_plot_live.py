@@ -1,5 +1,6 @@
 import threading
 import time
+import math
 from collections import deque
 
 import matplotlib.animation as animation
@@ -21,61 +22,50 @@ class LivePlotter(Node):
             self._on_lidar_data,
             10
         )
-        self.start_time = time.monotonic()
-        self.timestamp = deque(maxlen=1000)
-        self.pos_buffer = deque(maxlen=1000)
-        self.vel_buffer = deque(maxlen=1000)
-        self.min_visual_change = 0.0001
+        self.ranges = []
+        self.angles = []
         
-        self.fig, (self.ax_pos, self.ax_vel) = plt.subplots(2, 1, sharex=True, layout="constrained")
+        self.fig, self.ax_lidar = plt.subplots()
         # First we have to create plots without any data
-        self.pos_line, = self.ax_pos.plot([], [])
-        self.vel_line, = self.ax_vel.plot([], [])
+        self.lidar_points = self.ax_lidar.scatter([], [])
         # Customizing plots
-        self.ax_pos.set_ylabel("Position x [m]")
-        self.ax_pos.set_title("X-component of the robot position")
-        self.ax_pos.grid()
-        self.ax_vel.set_xlabel("Time [s]")
-        self.ax_vel.set_ylabel("Velocity x [m/s]")
-        self.ax_vel.set_title("X-component of the robot velocity")
-        self.ax_pos.ticklabel_format(axis="y", style="plain", useOffset=False)
-        self.ax_vel.ticklabel_format(axis="y", style="plain", useOffset=False)
-        self.ax_pos.yaxis.set_major_formatter(FormatStrFormatter('%.2f'))
-        self.ax_vel.yaxis.set_major_formatter(FormatStrFormatter('%.2f'))
-        self.ax_vel.grid()
+        self.ax_lidar.set_title("Lidar data")
+        self.ax_lidar.set_ylabel("y[m]")
+        self.ax_lidar.set_xlabel("x[m]")
+        self.ax_lidar.grid()
+        self.ax_lidar.set_aspect('equal')
+        # self.ax_pos.ticklabel_format(axis="y", style="plain", useOffset=False)
+        # self.ax_pos.yaxis.set_major_formatter(FormatStrFormatter('%.2f'))
 
         self.animation = animation.FuncAnimation(self.fig, self.update, interval=100, blit=False, cache_frame_data=False)
 
     def _on_lidar_data(self, msg):
-        elapsed_time = time.monotonic() - self.start_time
         with self.data_lock:
-            self.timestamp.append(elapsed_time)
-            position_x = msg.pose.pose.position.x
-            if self.pos_buffer and abs(position_x - self.pos_buffer[-1]) <= self.min_visual_change:
-                position_x = self.pos_buffer[-1]
-            self.pos_buffer.append(position_x)
-            velocity_x = msg.twist.twist.linear.x
-            if self.vel_buffer and abs(velocity_x - self.vel_buffer[-1]) <= self.min_visual_change:
-                velocity_x = self.vel_buffer[-1]
-            self.vel_buffer.append(velocity_x)
+            self.ranges = msg.ranges
+            self.range_min = msg.range_min
+            self.range_max = msg.range_max
+            self.angles = [
+                msg.angle_min + i*msg.angle_increment + math.pi/2
+                for i in range(len(msg.ranges))
+            ]
 
-    def update(self,_frame):
+    def update(self, _frame):
         with self.data_lock:
-            timestamps = list(self.timestamp)
-            positions = list(self.pos_buffer)
-            velocities = list(self.vel_buffer)
+            points = [
+                (r * math.cos(a), r * math.sin(a))
+                for r, a in zip(self.ranges, self.angles)
+                if self.range_min < r < self.range_max
+            ]
 
-        if not positions:
-            return self.pos_line, self.vel_line
+        if not points:
+            return self.lidar_points
 
-        self.pos_line.set_data(timestamps, positions)
-        self.vel_line.set_data(timestamps, velocities)
-        # adjusting axes to scale automatically based on plotted data
-        self.ax_pos.relim()
-        self.ax_pos.autoscale_view()
-        self.ax_vel.relim()
-        self.ax_vel.autoscale_view()
-        return self.pos_line, self.vel_line
+        self.lidar_points.set_offsets(points)  # kształt (N, 2)
+
+        limit = 1.1 * max(max(abs(x), abs(y)) for x, y in points)
+        self.ax_lidar.set_xlim(-limit, limit)
+        self.ax_lidar.set_ylim(-limit, limit)
+        return (self.lidar_points,)
 
 
 def main(args=None):

@@ -37,10 +37,15 @@ def generate_launch_description():
         executable = 'camera',
         name = 'camera_node'
     )
-    plot = Node(
+    odom = Node(
         package = 'display_interface',
-        executable = 'plot',
-        name = 'plot_node'
+        executable = 'odom',
+        name = 'odom_plot_node'
+    )
+    lidar = Node(
+        package = 'display_interface',
+        executable = 'lidar',
+        name = 'lidar_plot_node'
     )
     gesture = Node(
         package = 'gesture_control',
@@ -63,6 +68,7 @@ def generate_launch_description():
             default_value = '5'
         ),
         window_control,
-        plot,
+        odom,
+        lidar,
         gesture
     ])
