@@ -6,20 +6,19 @@ import matplotlib.animation as animation
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FormatStrFormatter
 import rclpy
-from nav_msgs.msg import Odometry
+from sensor_msgs.msg import LaserScan
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
 
 
-# class SerialReader from https://www.pyserial.com/docs/performance/threading site
 class LivePlotter(Node):
     def __init__(self):
-        super().__init__('live_plotter')
+        super().__init__('lidar_plotter')
         self.data_lock = threading.Lock()
         self.pos_sub = self.create_subscription(
-            Odometry,
-            '/odom',
-            self._on_odom_data,
+            LaserScan,
+            '/scan',
+            self._on_lidar_data,
             10
         )
         self.start_time = time.monotonic()
@@ -47,7 +46,7 @@ class LivePlotter(Node):
 
         self.animation = animation.FuncAnimation(self.fig, self.update, interval=100, blit=False, cache_frame_data=False)
 
-    def _on_odom_data(self, msg):
+    def _on_lidar_data(self, msg):
         elapsed_time = time.monotonic() - self.start_time
         with self.data_lock:
             self.timestamp.append(elapsed_time)
