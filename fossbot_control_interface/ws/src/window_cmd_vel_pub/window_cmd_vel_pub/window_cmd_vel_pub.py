@@ -23,15 +23,15 @@ class WindowControl(Node):
         img = np.zeros((self.window_height, self.window_width, 3), np.uint8)
         cv.line(img, (0, round(self.window_height/2)), (self.window_width, round(self.window_height/2)), (255, 0, 0), self.line_thickness)
         cv.namedWindow(
-            'image',
+            'Fossbot velocity control',
             cv.WINDOW_GUI_NORMAL | cv.WINDOW_AUTOSIZE
         )
-        cv.setMouseCallback('image', self.click_event)
+        cv.setMouseCallback('Fossbot velocity control', self.click_event)
         try:
             while rclpy.ok():
-                cv.imshow('image', img)
+                cv.imshow('Fossbot velocity control', img)
                 key = cv.waitKey(20)
-                if key == 27 or cv.getWindowProperty('image', cv.WND_PROP_VISIBLE) < 1:
+                if key == 27 or cv.getWindowProperty('Fossbot velocity control', cv.WND_PROP_VISIBLE) < 1:
                     break
         finally:
             cv.destroyAllWindows()

@@ -28,9 +28,10 @@ class LivePlotter(Node):
         self.min_visual_change = 0.0001
         
         self.fig, (self.ax_pos, self.ax_vel) = plt.subplots(2, 1, sharex=True, layout="constrained")
+        self.fig.canvas.manager.set_window_title("Position and velocity")
         # First we have to create plots without any data
-        self.pos_line, = self.ax_pos.plot([], [])
-        self.vel_line, = self.ax_vel.plot([], [])
+        self.pos_line, = self.ax_pos.plot([], [], label='Position x')
+        self.vel_line, = self.ax_vel.plot([], [], label='Velocity x')
         # Customizing plots
         self.ax_pos.set_ylabel("Position x [m]")
         self.ax_pos.set_title("X-component of the robot position")

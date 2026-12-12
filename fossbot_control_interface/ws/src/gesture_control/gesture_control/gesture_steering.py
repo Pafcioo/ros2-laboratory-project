@@ -95,7 +95,7 @@ class GestureSteering(Node):
 
     def disp(self):
         cv2.namedWindow(
-            'gesture_recognition',
+            'Gesture recognition',
             cv2.WINDOW_GUI_NORMAL | cv2.WINDOW_AUTOSIZE
         )
         try:
@@ -117,9 +117,9 @@ class GestureSteering(Node):
 
                     cv2.putText(frame, gesture, (10, 40),
                                 cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 255, 0), 2)
-                    cv2.imshow("gesture_recognition", frame)
+                    cv2.imshow("Gesture recognition", frame)
                 key = cv2.waitKey(1)
-                if key == 27 or cv2.getWindowProperty('gesture_recognition', cv2.WND_PROP_VISIBLE) < 1:
+                if key == 27 or cv2.getWindowProperty('Gesture recognition', cv2.WND_PROP_VISIBLE) < 1:
                     break
         finally:
             cv2.destroyAllWindows()

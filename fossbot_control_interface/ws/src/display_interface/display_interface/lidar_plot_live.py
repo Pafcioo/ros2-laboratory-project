@@ -27,8 +27,9 @@ class LivePlotter(Node):
         self.angles = []
         
         self.fig, self.ax_lidar = plt.subplots()
+        self.fig.canvas.manager.set_window_title("Lidar")
         # First we have to create plots without any data
-        self.lidar_points = self.ax_lidar.scatter([], [])
+        self.lidar_points = self.ax_lidar.scatter([], [], label='Lidar')
         self.position_point = self.ax_lidar.scatter([], [], marker='s')
         self.position_point.set_offsets((0,0))
         # Customizing plots
