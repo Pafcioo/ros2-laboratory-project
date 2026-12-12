@@ -46,6 +46,8 @@ def classify_gesture(landmarks):
         return "fast-forward"
     if fingers_extened:
         return "back"
+    if pinky and not(index or middle or ring):
+        return "spin-fast"
     return "stop"
 
 
@@ -68,6 +70,8 @@ def gesture_to_twist(gesture):
         twist.angular.z = TURN_SPEED
     elif gesture == "fast-forward":
         twist.linear.x = FORWARD_SPEED * 3
+    elif gesture == "spin-fast":
+        twist.angular.z = 3*TURN_SPEED
     return twist
 
 def finger_extended(landmarks, tip, pip):
